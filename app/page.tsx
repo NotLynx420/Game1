@@ -1,65 +1,85 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+
+const choices = [
+  { id: "rock", label: "✊" },
+  { id: "paper", label: "✋" },
+  { id: "scissors", label: "✌️" },
+] as const;
+type Choice = typeof choices[number]["id"];
 
 export default function Home() {
+  const [userScore, setUserScore] = useState(0);
+  const [compScore, setCompScore] = useState(0);
+  const [message, setMessage] = useState("Make your move!");
+  const [buttonColor, setButtonColor] = useState("bg-gray-800");
+
+  const genCompChoice = (): Choice => {
+    const random = Math.floor(Math.random() * choices.length);
+    return choices[random].id;
+  };
+
+  const handleGame = (userChoice: Choice) => {
+    const compChoice = genCompChoice();
+
+    if (compChoice === userChoice) {
+      setMessage("It's a Draw!");
+      setButtonColor("bg-gray-700");
+      return;
+    }
+
+    let userWins = false;
+    if (userChoice === "rock") userWins = compChoice === "scissors";
+    else if (userChoice === "paper") userWins = compChoice === "rock";
+    else if (userChoice === "scissors") userWins = compChoice === "paper";
+
+    if (userWins) {
+      setUserScore((p) => p + 1);
+      setMessage("You Win!");
+      setButtonColor("bg-green-600");
+    } else {
+      setCompScore((p) => p + 1);
+      setMessage("You Lose!");
+      setButtonColor("bg-red-600");
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="min-h-screen flex flex-col items-center justify-start bg-[#B392AC] text-[#735D78] p-4">
+      <h1 className="bg-[#735D78] text-[#f7d1cd] text-3xl sm:text-4xl md:text-5xl font-bold py-4 w-full text-center">
+        Rock Paper Scissors
+      </h1>
+
+      <div className="flex flex-col sm:flex-row justify-evenly items-center w-full py-8 sm:py-10 bg-[#B392AC] gap-6">
+        {choices.map(({ id, label }) => (
+          <div
+            key={id}
+            onClick={() => handleGame(id)}
+            className="hover:opacity-60 transition-all cursor-pointer text-6xl sm:text-7xl md:text-9xl"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            {label}
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col items-center gap-4 mt-6 w-full max-w-md">
+        <div className="flex justify-between w-full text-2xl sm:text-3xl font-semibold">
+          <div className="text-center flex-1">
+            <p>{userScore}</p>
+            <p>You</p>
+          </div>
+          <div className="text-center flex-1">
+            <p>{compScore}</p>
+            <p>Computer</p>
+          </div>
         </div>
-      </main>
-    </div>
+
+        <button
+          className={`text-white px-4 py-2 sm:px-6 sm:py-3 rounded-lg text-xl sm:text-2xl font-semibold transition-colors ${buttonColor}`}
+        >
+          {message}
+        </button>
+      </div>
+    </main>
   );
 }
